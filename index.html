@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily checklist</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';img-src 'self';font-src 'self';connect-src 'self' https://api.github.com;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="theme-color" content="#0f100f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Checklist">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <div class="mast"><a class="logo" href="https://blackmasstraining.com" aria-label="Open blackmasstraining.com"><img src="img/bm.svg" alt="Black Mass"></a><button type="button" id="sync">Connect</button></div>
+    <div class="top">
+      <div class="plate" aria-hidden="true"><img id="plate" src="img/plate.webp" alt=""></div>
+      <p class="say" id="say"></p>
+      <h1 id="weekday">Today</h1>
+      <div class="date"><b id="date"></b>
+        <button type="button" class="nav" id="prev" aria-label="Day before"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 3 6 10l7 7"/></svg></button>
+        <button type="button" class="nav" id="next" aria-label="Day after"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m7 3 7 7-7 7"/></svg></button>
+        <button type="button" class="link" id="back" hidden>Back to today</button>
+      </div>
+    </div>
+  </div>
+  <div class="bar" role="progressbar" aria-label="Done" aria-valuemin="0" aria-valuemax="100" id="bar"><i></i></div>
+</header>
+<main class="in">
+  <aside>
+    <p class="count"><strong id="num">0</strong><span id="of"></span></p>
+    <div class="week" id="week"></div>
+    <p class="hint" id="streak"></p>
+  </aside>
+  <div>
+    <div id="state" hidden><p id="statetext"></p><button type="button" class="go" id="stateconnect" hidden>Connect to GitHub</button></div>
+    <div id="list"></div>
+    <form class="add" id="add">
+      <h2>Add something</h2>
+      <div class="row"><input type="text" id="new" maxlength="140" placeholder="What needs doing?" aria-label="New task" autocomplete="off"><button class="go">Add</button></div>
+      <div class="pick" role="group" aria-label="How often">
+        <label><input type="radio" name="often" id="o-once" value="once" checked><span>Just once</span></label>
+        <label><input type="radio" name="often" id="o-day" value="day"><span>Every day</span></label>
+        <label><input type="radio" name="often" id="o-week" value="week"><span>Weekdays</span></label>
+      </div>
+    </form>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="edit" method="dialog">
+    <h2 id="dt">Edit task</h2>
+    <label class="f">Task<input type="text" id="e-text" maxlength="140" autocomplete="off"></label>
+    <label class="f">Note<textarea id="e-note" rows="2" maxlength="400"></textarea></label>
+    <fieldset><legend>How often</legend><div class="pick">
+      <label><input type="radio" name="rep" id="r-days" value="days"><span>Repeats</span></label>
+      <label><input type="radio" name="rep" id="r-once" value="once"><span>Just once</span></label></div></fieldset>
+    <div id="rep">
+      <fieldset><legend>Which days</legend><div class="pick days" id="e-days"></div></fieldset>
+      <label class="f">Section<select id="e-group"></select></label>
+    </div>
+    <p class="err" id="e-err" role="alert" hidden></p>
+    <div class="row"><button type="submit" class="go">Save</button><button type="button" class="ghost" id="e-cancel">Cancel</button><button type="button" class="ghost" id="e-up">Move up</button><button type="button" class="ghost" id="e-down">Move down</button><button type="button" class="del" id="e-del">Delete</button></div>
+  </form>
+</dialog>
+<dialog id="gh" aria-labelledby="ght">
+  <form id="keyform" method="dialog">
+    <h2 id="ght">Connect to GitHub</h2>
+    <p>Do this once on each device. It loads your list and keeps your phone and PC matched.</p>
+    <ol>
+      <li><a id="mk" target="_blank" rel="noopener noreferrer">Open GitHub’s key page</a>. The name and permission are filled in for you.</li>
+      <li>Under Repository access, pick <b>Only select repositories</b>, then choose <b id="rn"></b>.</li>
+      <li>Click <b>Generate token</b>, copy it and paste it here.</li>
+    </ol>
+    <label class="f">Key<input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p class="fine">The key only opens that one private repo, and it’s kept on this device.</p>
+    <p class="err" id="k-err" role="alert" hidden></p>
+    <div class="row"><button type="submit" class="go" id="k-go">Connect</button><button type="button" class="ghost" data-close>Not now</button></div>
+  </form>
+  <form id="status" method="dialog" hidden>
+    <h2>GitHub sync</h2>
+    <p id="s-text"></p>
+    <div class="row"><button type="button" class="go" id="s-now">Sync now</button><button type="button" class="ghost" data-close>Close</button><button type="button" class="del" id="s-off">Disconnect</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button" hidden>Undo</button></div>
+<script src="app.js"></script>
+</body>
+</html>
